@@ -1,5 +1,28 @@
 import type { NextConfig } from "next";
 
+const isProduction = process.env.NODE_ENV === "production";
+const contentfulSpaceId = process.env.CTF_SPACE_ID?.trim();
+const hasValidContentfulSpaceId = !!contentfulSpaceId && /^[a-z0-9]+$/i.test(contentfulSpaceId);
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isProduction ? "" : " 'unsafe-eval'"}`,
+  "script-src-attr 'none'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https://images.ctfassets.net",
+  "font-src 'self' data:",
+  `connect-src 'self'${isProduction ? "" : " ws:"}`,
+  "object-src 'none'",
+  "media-src 'none'",
+  "frame-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "manifest-src 'self'",
+  "worker-src 'self' blob:",
+  ...(isProduction ? ["upgrade-insecure-requests"] : []),
+].join("; ");
+
 const securityHeaders = [
   // HTTPS 強制 (1年間)
   {
@@ -17,27 +40,10 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=()",
   },
-  // コンテンツセキュリティポリシー
-  {
-    key: "Content-Security-Policy",
-    value: [
-      "default-src 'self'",
-      // Next.js のハイドレーションに必要
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-      // Tailwind インラインスタイル + style={{ }} に必要
-      "style-src 'self' 'unsafe-inline'",
-      // Contentful 画像のみ許可
-      "img-src 'self' data: https://images.ctfassets.net",
-      // Geist フォント (next/font でバンドル済み)
-      "font-src 'self' data:",
-      // Contentful API への接続のみ許可
-      "connect-src 'self' https://cdn.contentful.com https://images.ctfassets.net",
-      "frame-src 'none'",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-    ].join("; "),
-  },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+  { key: "X-DNS-Prefetch-Control", value: "off" },
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
 ];
 
 const nextConfig: NextConfig = {
@@ -48,14 +54,13 @@ const nextConfig: NextConfig = {
     },
   ],
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.ctfassets.net",
-        // Contentful のスペース ID 配下のみ許可
-        pathname: `/${process.env.CTF_SPACE_ID}/**`,
-      },
-    ],
+    remotePatterns: hasValidContentfulSpaceId
+      ? [{
+          protocol: "https",
+          hostname: "images.ctfassets.net",
+          pathname: `/${contentfulSpaceId}/**`,
+        }]
+      : [],
   },
 };
 

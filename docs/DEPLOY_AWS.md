@@ -14,8 +14,8 @@ AWS Amplify の **Amplify Hosting** を使ってデプロイします。
 | AWS アカウント | 作成済みであること |
 | GitHub リポジトリ | コードがプッシュ済みであること |
 | Contentful | Space ID・CDA Access Token を取得済みであること |
-| Node.js | v22 以上（Amplify 上での設定値） |
-| パッケージマネージャー | pnpm |
+| Node.js | 24.20.0 LTS |
+| パッケージマネージャー | pnpm 11.24.0 |
 
 ---
 
@@ -62,8 +62,12 @@ frontend:
   phases:
     preBuild:
       commands:
+        - nvm install 24.20.0
+        - nvm use 24.20.0
         - corepack enable
-        - corepack prepare pnpm@latest --activate
+        - corepack prepare pnpm@11.24.0 --activate
+        - node --version
+        - pnpm --version
         - pnpm install --frozen-lockfile
     build:
       commands:
@@ -90,7 +94,7 @@ Amplify コンソールの「Environment variables」セクションで以下を
 | `CTF_CDA_ACCESS_TOKEN` | `xxxxxxxx` | Contentful CDA Access Token |
 | `NEXT_PUBLIC_SITE_URL` | `https://xxxxxx.amplifyapp.com` | デプロイ後の URL（OGP に使用） |
 
-> **注意**: `NEXT_PUBLIC_SITE_URL` はデプロイ完了後に発行される URL に合わせて更新してください。カスタムドメインを使う場合はそちらの URL を設定します。
+> **注意**: `NEXT_PUBLIC_SITE_URL` はHTTPSのオリジンのみを設定します。パス、クエリ、認証情報は含めないでください。カスタムドメインを使う場合はそちらの URL に更新します。
 
 ---
 
@@ -120,7 +124,7 @@ done
 
 ```bash
 curl -s -I https://xxxxxx.amplifyapp.com/ \
-  | grep -iE "x-frame-options|x-content-type-options|referrer-policy|content-security-policy|strict-transport-security"
+  | grep -iE "x-frame-options|x-content-type-options|referrer-policy|content-security-policy|strict-transport-security|cross-origin-opener-policy|cross-origin-resource-policy"
 ```
 
 #### 6-3. E2E テスト
@@ -188,10 +192,18 @@ Contentful でコンテンツを更新したとき、自動で再ビルドする
 
 `amplify.yml` の `preBuild` に `corepack enable` が含まれているか確認してください。
 
+### ビルドエラー: `ERR_PNPM_IGNORED_BUILDS`
+
+`pnpm-workspace.yaml` の `allowBuilds` は、監査済みパッケージと正確なバージョンだけを列挙します。新しいバージョンを無条件に許可せず、配布署名・integrity・ライフサイクルスクリプトを確認してから設定とロックファイルを更新してください。
+
+### 警告: `Failed to set up process.env.secrets`
+
+Amplify のブランチ環境変数に3つの必須値が登録されているか確認します。SSM Parameter Storeを明示利用している場合は、`/amplify/<app-id>/<branch>/` 配下のパラメーターとサービスロールの復号権限を確認してください。この警告とは別に、アプリは必須環境変数が欠けているとビルドを停止します。
+
 ### ビルドエラー: `CTF_SPACE_ID` が未定義
 
 Amplify コンソールで環境変数が正しく設定されているか確認してください。
-ビルドログに `Expected parameter accessToken` などが出ている場合は環境変数の設定漏れです。
+ビルドログに `Missing required environment variable` が出ている場合は環境変数の設定漏れです。
 
 ### 画像が表示されない
 

@@ -6,11 +6,12 @@ Next.js + Contentful で構築した写真家向けポートフォリオサイ�
 
 | 項目 | 内容 |
 |---|---|
-| Framework | Next.js 16 (App Router) |
-| Language | TypeScript |
-| Styling | Tailwind CSS v4 |
-| CMS | Contentful (CDA) |
-| Package Manager | pnpm |
+| Runtime | Node.js 24.20.0 LTS |
+| Framework | Next.js 16.3.3 (App Router) |
+| Language | TypeScript 5.9.3 |
+| Styling | Tailwind CSS 4.3.3 |
+| CMS | Contentful CDA (`contentful` 11.12.9) |
+| Package Manager | pnpm 11.24.0 |
 
 ## ページ構成
 
@@ -56,7 +57,7 @@ Next.js + Contentful で構築した写真家向けポートフォリオサイ�
 | color | Symbol | | |
 | description | Symbol | | |
 
-> `color` フィールドには HEX カラーコード（例: `#493759`）を入力するとヘッダーのアクセントカラーに反映されます。
+> `color` フィールドには6桁の HEX カラーコード（例: `#493759`）を入力するとヘッダーのアクセントカラーに反映されます。
 > `name` フィールドは `ja-JP` / `en-US` でローカライズ対応しています。
 
 ## セットアップ
@@ -64,17 +65,18 @@ Next.js + Contentful で構築した写真家向けポートフォリオサイ�
 ### 1. 依存パッケージのインストール
 
 ```bash
-pnpm install
+nvm use
+corepack enable
+corepack prepare pnpm@11.24.0 --activate
+pnpm install --frozen-lockfile
 ```
 
 ### 2. 環境変数の設定
 
-`.env.local` を作成し、Contentful の認証情報を設定します。
+`.env.example` をコピーして `.env.local` を作成し、Contentful の認証情報を設定します。
 
-```
-CTF_SPACE_ID=your_space_id
-CTF_CDA_ACCESS_TOKEN=your_access_token
-NEXT_PUBLIC_SITE_URL=https://your-domain.com
+```bash
+cp .env.example .env.local
 ```
 
 Contentful の Space ID と Content Delivery API Access Token は
@@ -95,11 +97,11 @@ pnpm build
 pnpm start
 ```
 
-Vercel へのデプロイ時は、環境変数 `CTF_SPACE_ID` と `CTF_CDA_ACCESS_TOKEN` をプロジェクト設定に追加してください。
+AWS Amplify へのデプロイ手順は [`docs/DEPLOY_AWS.md`](docs/DEPLOY_AWS.md) を参照してください。依存関係とセキュリティ設定の基準は [`docs/SECURITY_UPGRADE.md`](docs/SECURITY_UPGRADE.md) に記録しています。
 
 ## 多言語対応
 
-`accept-language` ヘッダーをもとに表示言語を自動判定します。
+ブラウザーの `navigator.language` をもとに表示言語を自動判定します。
 
 - 日本語ブラウザ → `ja-JP` ロケールのコンテンツを表示
 - それ以外 → `en-US` ロケールのコンテンツを表示（未入力の場合は `ja-JP` にフォールバック）

@@ -5,6 +5,8 @@ jest.mock("@/lib/contentful", () => ({
   },
 }));
 
+process.env.CTF_SPACE_ID = "space";
+
 import { toOgImage } from "@/lib/meta";
 
 describe("toOgImage", () => {
@@ -23,7 +25,7 @@ describe("toOgImage", () => {
   });
 
   test("クエリパラメータが正しく付与される", () => {
-    const result = toOgImage("//images.ctfassets.net/x/y/z.png");
+    const result = toOgImage("//images.ctfassets.net/space/y/z.png");
     const url = new URL(result[0].url);
     expect(url.searchParams.get("w")).toBe("1200");
     expect(url.searchParams.get("h")).toBe("630");
@@ -33,7 +35,12 @@ describe("toOgImage", () => {
   });
 
   test("配列を返す", () => {
-    const result = toOgImage("//images.ctfassets.net/x/y/z.jpg");
+    const result = toOgImage("//images.ctfassets.net/space/y/z.jpg");
     expect(Array.isArray(result)).toBe(true);
+  });
+
+  test("別ドメインまたは別 Space の画像を拒否する", () => {
+    expect(toOgImage("//evil.example/space/asset/photo.jpg")).toEqual([]);
+    expect(toOgImage("//images.ctfassets.net/other/asset/photo.jpg")).toEqual([]);
   });
 });

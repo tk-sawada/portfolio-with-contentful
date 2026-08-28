@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Metadata } from "next";
 import { contentfulClient } from "@/lib/contentful";
+import { toInstagramHandle, toSafeAccentColor } from "@/lib/contentful-values";
 import type { AboutSkeleton } from "@/types/contentful";
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export default async function AboutPage() {
   });
 
   const about = entries.items[0];
+  const instagram = toInstagramHandle(about?.fields.instagram);
 
   return (
     <main className="">
@@ -43,14 +45,14 @@ export default async function AboutPage() {
             {about.fields.color && (
               <div
                 className="mt-6 h-1 w-12"
-                style={{ backgroundColor: about.fields.color }}
+                style={{ backgroundColor: toSafeAccentColor(about.fields.color) }}
               />
             )}
 
             {/* Instagram */}
-            {about.fields.instagram && (
+            {instagram && (
               <a
-                href={`https://www.instagram.com/${about.fields.instagram}/`}
+                href={`https://www.instagram.com/${instagram}/`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-10 inline-flex items-center gap-3 transition-opacity hover:opacity-60"
@@ -72,7 +74,7 @@ export default async function AboutPage() {
                   className="hidden dark:block"
                 />
                 <span className="font-mono text-[10px] tracking-widest text-zinc-500 dark:text-zinc-400">
-                  @{about.fields.instagram}
+                  @{instagram}
                 </span>
               </a>
             )}

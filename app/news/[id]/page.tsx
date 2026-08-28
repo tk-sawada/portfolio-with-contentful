@@ -5,7 +5,8 @@ import type { Metadata } from "next";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import { BLOCKS, INLINES } from "@contentful/rich-text-types";
 import { contentfulClient } from "@/lib/contentful";
-import { isSafeUrl } from "@/lib/url";
+import { isSafeExternalUrl } from "@/lib/url";
+import { toPathSegment } from "@/lib/contentful-values";
 import type { NewsSkeleton } from "@/types/contentful";
 
 export async function generateMetadata({
@@ -14,6 +15,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  if (!toPathSegment(id)) return {};
   const entry = await contentfulClient.getEntry<NewsSkeleton>(id).catch(() => null);
   if (!entry) return {};
   return {
@@ -27,7 +29,9 @@ export async function generateStaticParams() {
     content_type: "news",
     select: ["sys.id"],
   });
-  return entries.items.map((entry) => ({ id: entry.sys.id }));
+  return entries.items
+    .filter((entry) => !!toPathSegment(entry.sys.id))
+    .map((entry) => ({ id: entry.sys.id }));
 }
 
 const richTextOptions = {
@@ -50,7 +54,7 @@ const richTextOptions = {
     ),
     [INLINES.HYPERLINK]: (node: unknown, children: ReactNode) => {
       const uri = (node as { data: { uri: string } }).data.uri;
-      if (!isSafeUrl(uri)) return <>{children}</>;
+      if (!isSafeExternalUrl(uri)) return <>{children}</>;
       return (
         <a
           href={uri}
@@ -71,13 +75,14 @@ export default async function NewsDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (!toPathSegment(id)) notFound();
 
   const entry = await contentfulClient.getEntry<NewsSkeleton>(id).catch(() => null);
   if (!entry || entry.sys.contentType.sys.id !== "news") notFound();
 
   const [datePart] = entry.fields.registrationDate.split("T");
   const [year, month, day] = datePart.split("-");
-  const safeUrl = isSafeUrl(entry.fields.url) ? entry.fields.url : null;
+  const safeUrl = isSafeExternalUrl(entry.fields.url) ? entry.fields.url : null;
   const hostname = safeUrl ? new URL(safeUrl).hostname : null;
 
   return (

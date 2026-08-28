@@ -9,7 +9,11 @@ test.describe("セキュリティヘッダー", () => {
     expect(headers["x-frame-options"]).toBe("DENY");
     expect(headers["x-content-type-options"]).toBe("nosniff");
     expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
-    expect(headers["content-security-policy"]).toBeTruthy();
+    const csp = headers["content-security-policy"];
+    expect(csp).toBeTruthy();
+    expect(csp).not.toContain("'unsafe-eval'");
+    expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
+    expect(headers["cross-origin-resource-policy"]).toBe("same-origin");
   });
 });
 

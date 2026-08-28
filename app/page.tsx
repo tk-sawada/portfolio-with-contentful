@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { contentfulClient } from "@/lib/contentful";
 import { getArtistName, toOgImage } from "@/lib/meta";
+import { toContentfulImageUrl } from "@/lib/contentful-image";
+import { toPathSegment } from "@/lib/contentful-values";
 import type { WorksSkeleton, NewsSkeleton } from "@/types/contentful";
 import WorksCoverSlideshow from "./components/works-cover-slideshow";
 
@@ -17,11 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const coverUrl = (worksRes.items[0]?.fields.photos ?? [])
     .filter((p): p is NonNullable<typeof p> => p !== undefined)[0]
     ?.fields.file?.url;
+  const ogImages = coverUrl ? toOgImage(coverUrl) : [];
   return {
     title: { absolute: artistName },
     openGraph: {
       title: artistName,
-      ...(coverUrl ? { images: toOgImage(coverUrl) } : {}),
+      ...(ogImages.length > 0 ? { images: ogImages } : {}),
     },
   };
 }
@@ -51,13 +54,22 @@ export default async function HomePage() {
   const photos = (latestWork?.fields.photos ?? [])
     .filter((p): p is NonNullable<typeof p> => p !== undefined)
     .filter((p) => !!p.fields.file?.url)
-    .map((p) => ({
-      id: p.sys.id,
-      url: `https:${p.fields.file!.url}?w=1600&fm=webp&q=80`,
-      width: p.fields.file!.details?.image?.width ?? 3,
-      height: p.fields.file!.details?.image?.height ?? 2,
-      title: p.fields.title ?? "",
-    }));
+    .flatMap((p) => {
+      const url = toContentfulImageUrl(p.fields.file?.url, {
+        w: 1600,
+        fm: "webp",
+        q: 80,
+      });
+      return url
+        ? [{
+            id: p.sys.id,
+            url,
+            width: p.fields.file!.details?.image?.width ?? 3,
+            height: p.fields.file!.details?.image?.height ?? 2,
+            title: p.fields.title ?? "",
+          }]
+        : [];
+    });
 
   const coverPhoto = photos[0];
   const aspectRatio = coverPhoto
@@ -70,6 +82,7 @@ export default async function HomePage() {
   );
 
   const sizes = showNews ? "(max-width: 640px) 100vw, 50vw" : "100vw";
+  const latestWorkSlug = toPathSegment(latestWork?.fields.slug);
 
   return (
     <main className="">
@@ -77,7 +90,7 @@ export default async function HomePage() {
 
         {/* Works */}
         <div className="border-b border-r border-zinc-200 dark:border-zinc-800">
-          <Link href={latestWork?.fields.slug ? `/works/${latestWork.fields.slug}` : "/works"}>
+          <Link href={latestWorkSlug ? `/works/${latestWorkSlug}` : "/works"}>
             {photos.length > 0 ? (
               <WorksCoverSlideshow
                 photos={photos}
@@ -94,8 +107,8 @@ export default async function HomePage() {
                 Works
               </p>
             </Link>
-            {latestWork?.fields.title && latestWork.fields.slug && (
-              <Link href={`/works/${latestWork.fields.slug}`}>
+            {latestWork?.fields.title && latestWorkSlug && (
+              <Link href={`/works/${latestWorkSlug}`}>
                 <p className="mt-3 font-mono text-sm font-light tracking-[0.05em] text-zinc-900 underline-offset-4 transition-colors hover:underline dark:text-zinc-100">
                   {latestWork.fields.title}
                 </p>
@@ -118,12 +131,13 @@ export default async function HomePage() {
                   const date = item.fields.registrationDate
                     .split("T")[0]
                     .replace(/-/g, ".");
+                  const newsId = toPathSegment(item.sys.id);
                   return (
                     <div key={item.sys.id} className="py-6 first:pt-0">
                       <p className="font-mono text-[10px] tracking-widest text-zinc-500 dark:text-zinc-400">
                         {date}
                       </p>
-                      <Link href={`/news/${item.sys.id}`}>
+                      <Link href={newsId ? `/news/${newsId}` : "/news"}>
                         <p className="mt-2 font-mono text-sm font-light leading-6 tracking-[0.05em] text-zinc-900 underline-offset-4 transition-colors hover:underline dark:text-zinc-100">
                           {item.fields.newsTitle}
                         </p>

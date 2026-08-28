@@ -20,29 +20,26 @@ export default function WorksCoverSlideshow({
   aspectRatio: string;
   sizes: string;
 }) {
-  const [order, setOrder] = useState<SlideshowPhoto[]>(photos);
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const shuffled = [...photos].sort(() => Math.random() - 0.5);
-    setOrder(shuffled);
-    setIndex(0);
-  }, [photos]);
-
-  useEffect(() => {
-    if (order.length <= 1) return;
+    if (photos.length <= 1) return;
+    let fadeTimeout: ReturnType<typeof setTimeout> | undefined;
     const interval = setInterval(() => {
       setVisible(false);
-      setTimeout(() => {
-        setIndex((i) => (i + 1) % order.length);
+      fadeTimeout = setTimeout(() => {
+        setIndex((i) => (i + 1) % photos.length);
         setVisible(true);
       }, 500);
     }, 5000);
-    return () => clearInterval(interval);
-  }, [order]);
+    return () => {
+      clearInterval(interval);
+      if (fadeTimeout) clearTimeout(fadeTimeout);
+    };
+  }, [photos.length]);
 
-  const photo = order[index];
+  const photo = photos.length > 0 ? photos[index % photos.length] : undefined;
   if (!photo) return <div className="aspect-[3/2] w-full bg-zinc-100 dark:bg-zinc-900" />;
 
   return (

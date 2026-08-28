@@ -6,6 +6,8 @@ import NavLinks from "./components/nav-links";
 import HeaderName from "./components/header-name";
 import { contentfulClient } from "@/lib/contentful";
 import { getArtistName } from "@/lib/meta";
+import { getSiteUrl } from "@/lib/env";
+import { toSafeAccentColor } from "@/lib/contentful-values";
 import type { AboutSkeleton } from "@/types/contentful";
 import "./globals.css";
 
@@ -27,13 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${name}`,
     },
     description: "Photography Portfolio",
-    metadataBase: new URL(
-      (() => {
-        const u = process.env.NEXT_PUBLIC_SITE_URL ?? "";
-        if (!u) return "http://localhost:3000";
-        return /^https?:\/\//.test(u) ? u : `https://${u}`;
-      })()
-    ),
+    metadataBase: getSiteUrl(),
     openGraph: {
       siteName: name,
       type: "website",
@@ -65,7 +61,7 @@ export default async function RootLayout({
 
   const jaAbout = jaRes.items[0];
   const enAbout = enRes.items[0];
-  const color = jaAbout?.fields.color ?? "#a1a1aa";
+  const color = toSafeAccentColor(jaAbout?.fields.color);
   const jaName = jaAbout?.fields.name ?? "";
   const enName = enAbout?.fields.name ?? "";
 
@@ -78,6 +74,7 @@ export default async function RootLayout({
           <div className="flex flex-col gap-3 px-8 py-4 sm:flex-row sm:items-center sm:justify-between sm:py-5 sm:px-12 lg:px-16">
             <Link
               href="/"
+              aria-label="Home"
               className="flex items-center gap-3 transition-opacity hover:opacity-60"
             >
               <div

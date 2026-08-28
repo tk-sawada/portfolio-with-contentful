@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useIsJapanese } from "./use-is-japanese";
 
 export default function HeaderName({
   jaName,
@@ -9,12 +9,8 @@ export default function HeaderName({
   jaName: string;
   enName: string;
 }) {
-  const [name, setName] = useState(jaName);
-
-  useEffect(() => {
-    const isJapanese = /^ja\b/.test(navigator.language);
-    setName(isJapanese ? jaName : (enName || jaName));
-  }, [jaName, enName]);
+  const isJapanese = useIsJapanese();
+  const name = isJapanese ? jaName : (enName || jaName);
 
   if (!name) return null;
   return (

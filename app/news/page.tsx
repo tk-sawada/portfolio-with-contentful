@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import { BLOCKS } from "@contentful/rich-text-types";
 import { contentfulClient } from "@/lib/contentful";
-import { isSafeUrl } from "@/lib/url";
+import { isSafeExternalUrl } from "@/lib/url";
+import { toPathSegment } from "@/lib/contentful-values";
 import type { NewsSkeleton } from "@/types/contentful";
 
 export const metadata: Metadata = {
@@ -47,8 +48,9 @@ export default async function NewsPage() {
         {entries.items.map((entry) => {
           const [datePart] = entry.fields.registrationDate.split("T");
           const [year, month, day] = datePart.split("-");
-          const safeUrl = isSafeUrl(entry.fields.url) ? entry.fields.url : null;
+          const safeUrl = isSafeExternalUrl(entry.fields.url) ? entry.fields.url : null;
           const hostname = safeUrl ? new URL(safeUrl).hostname : null;
+          const entryId = toPathSegment(entry.sys.id);
 
           return (
             <article
@@ -62,7 +64,7 @@ export default async function NewsPage() {
 
               {/* タイトル */}
               <Link
-                href={`/news/${entry.sys.id}`}
+                href={entryId ? `/news/${entryId}` : "/news"}
                 className="mt-5 font-mono text-sm font-light leading-7 tracking-[0.05em] text-zinc-900 underline-offset-4 transition-colors hover:underline dark:text-zinc-100"
               >
                 {entry.fields.newsTitle}

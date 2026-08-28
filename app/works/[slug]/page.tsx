@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { contentfulClient } from "@/lib/contentful";
 import { getArtistName, toOgImage } from "@/lib/meta";
+import { toContentfulImageUrl } from "@/lib/contentful-image";
+import { toPathSegment } from "@/lib/contentful-values";
 import type { WorksSkeleton } from "@/types/contentful";
 import WorksPhotoList, { type WorksPhotoData } from "@/app/components/works-photo-list";
 
@@ -12,7 +14,7 @@ export async function generateStaticParams() {
     select: ["fields.slug"],
   });
   return entries.items
-    .filter((entry) => !!entry.fields.slug)
+    .filter((entry) => !!toPathSegment(entry.fields.slug))
     .map((entry) => ({ slug: entry.fields.slug }));
 }
 
@@ -22,6 +24,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  if (!toPathSegment(slug)) return {};
   const [entries, artistName] = await Promise.all([
     contentfulClient.withoutUnresolvableLinks.getEntries<WorksSkeleton>({
       content_type: "works",
@@ -38,11 +41,12 @@ export async function generateMetadata({
     .filter((p): p is NonNullable<typeof p> => p !== undefined)[0]
     ?.fields.file?.url;
 
+  const ogImages = coverUrl ? toOgImage(coverUrl) : [];
   return {
     title: entry.fields.title,
     openGraph: {
       title: `${entry.fields.title} | ${artistName}`,
-      ...(coverUrl ? { images: toOgImage(coverUrl) } : {}),
+      ...(ogImages.length > 0 ? { images: ogImages } : {}),
     },
   };
 }
@@ -53,6 +57,7 @@ export default async function WorksDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (!toPathSegment(slug)) notFound();
 
   const fetchEntries = (locale: string) =>
     contentfulClient.withoutUnresolvableLinks.getEntries<WorksSkeleton>({
@@ -81,18 +86,25 @@ export default async function WorksDetailPage({
   const jaPhotos = toPhotos(jaRes);
   const enPhotos = toPhotos(enRes);
 
-  const photos: WorksPhotoData[] = jaPhotos
-    .filter((p) => !!p.fields.file?.url)
-    .map((p, i) => ({
-      id: p.sys.id,
-      imageUrl: `https:${p.fields.file!.url}?w=2400&fm=webp&q=85`,
-      width: p.fields.file!.details?.image?.width ?? 3,
-      height: p.fields.file!.details?.image?.height ?? 2,
-      jaTitle: p.fields.title,
-      jaDescription: p.fields.description,
-      enTitle: enPhotos[i]?.fields.title,
-      enDescription: enPhotos[i]?.fields.description,
-    }));
+  const photos: WorksPhotoData[] = jaPhotos.flatMap((p, i) => {
+    const imageUrl = toContentfulImageUrl(p.fields.file?.url, {
+      w: 2400,
+      fm: "webp",
+      q: 85,
+    });
+    return imageUrl
+      ? [{
+          id: p.sys.id,
+          imageUrl,
+          width: p.fields.file!.details?.image?.width ?? 3,
+          height: p.fields.file!.details?.image?.height ?? 2,
+          jaTitle: p.fields.title,
+          jaDescription: p.fields.description,
+          enTitle: enPhotos[i]?.fields.title,
+          enDescription: enPhotos[i]?.fields.description,
+        }]
+      : [];
+  });
 
   return (
     <main className="">

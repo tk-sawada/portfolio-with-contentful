@@ -17,7 +17,9 @@
 ### 1-1. 依存パッケージのインストール
 
 ```bash
-pnpm install
+nvm use
+corepack prepare pnpm@11.24.0 --activate
+pnpm install --frozen-lockfile
 ```
 
 ### 1-2. Playwright ブラウザのインストール（初回のみ）
@@ -38,7 +40,7 @@ sudo pnpm exec playwright install-deps chromium
 
 ## 2. ユニットテスト
 
-サーバー起動不要。環境変数も不要です。
+サーバー起動不要。テスト内で環境変数とContentfulクライアントを分離しているため、実シークレットも不要です。
 
 ### 実行コマンド
 
@@ -56,14 +58,16 @@ pnpm test:watch
 
 | ファイル | テスト対象 | テスト内容 |
 |---|---|---|
-| `__tests__/lib/url.test.ts` | `lib/url.ts` `isSafeUrl()` | https/http 許可、javascript:/data:/vbscript: 拒否、空・null・undefined・不正値の拒否 |
-| `__tests__/lib/meta.test.ts` | `lib/meta.ts` `toOgImage()` | URL 変換、OGP 推奨サイズ（1200x630）、クエリパラメータ付与、戻り値の型 |
+| `__tests__/lib/url.test.ts` | `lib/url.ts` | HTTPSのみ許可、HTTP・認証情報・実行可能スキーム・不正値の拒否 |
+| `__tests__/lib/meta.test.ts` | `lib/meta.ts` | Contentful画像のSpace/host制限、OGPサイズと変換パラメーター |
+| `__tests__/lib/env.test.ts` | `lib/env.ts` | 必須シークレット、Space ID、公開サイトオリジンの検証 |
+| `__tests__/lib/contentful-values.test.ts` | `lib/contentful-values.ts` | 色、Instagramハンドル、パスセグメントの検証 |
 
 ### 期待する結果
 
 ```
-Test Suites: 2 passed, 2 total
-Tests:       16 passed, 16 total
+Test Suites: 4 passed, 4 total
+Tests:       27 passed, 27 total
 ```
 
 ---
@@ -114,6 +118,8 @@ PLAYWRIGHT_BASE_URL=http://192.168.1.12:3000 pnpm test:e2e:ui
 | セキュリティヘッダー | `X-Content-Type-Options: nosniff` |
 | セキュリティヘッダー | `Referrer-Policy: strict-origin-when-cross-origin` |
 | セキュリティヘッダー | `Content-Security-Policy` の存在 |
+| セキュリティヘッダー | 本番CSPに `unsafe-eval` がないこと |
+| セキュリティヘッダー | `Cross-Origin-Opener-Policy` / `Cross-Origin-Resource-Policy` |
 | トップページ | HTTP 200、WORKS/NEWS セクションの表示 |
 | Works 一覧 | HTTP 200 |
 | News 一覧 | HTTP 200、見出し「NEWS」の表示 |
@@ -306,9 +312,9 @@ Playwright の実行に必要なシステムライブラリが不足していま
 sudo pnpm exec playwright install-deps chromium
 ```
 
-### `Expected parameter accessToken`（ユニットテスト）
+### `Missing required environment variable`（ビルド・起動）
 
-`.env.local` が存在しない環境でも、ユニットテストは Contentful をモックするため実行できます。このエラーが出る場合は `jest.config.ts` の設定を確認してください。
+`.env.example` をコピーした `.env.local`、またはAmplifyのブランチ環境変数に必須値が設定されているか確認してください。ユニットテストでは実シークレットは不要です。
 
 ### E2E テストがタイムアウトする
 

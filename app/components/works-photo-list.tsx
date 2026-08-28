@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useIsJapanese } from "./use-is-japanese";
 
 export type WorksPhotoData = {
   id: string;
@@ -15,11 +15,7 @@ export type WorksPhotoData = {
 };
 
 export default function WorksPhotoList({ photos }: { photos: WorksPhotoData[] }) {
-  const [isJapanese, setIsJapanese] = useState(true);
-
-  useEffect(() => {
-    setIsJapanese(/^ja\b/.test(navigator.language));
-  }, []);
+  const isJapanese = useIsJapanese();
 
   return (
     <div className="border-t border-zinc-200 dark:border-zinc-800">

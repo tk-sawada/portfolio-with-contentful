@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { contentfulClient } from "@/lib/contentful";
 import { getArtistName, toOgImage } from "@/lib/meta";
+import { toContentfulImageUrl } from "@/lib/contentful-image";
+import { toPathSegment } from "@/lib/contentful-values";
 import type { WorksSkeleton } from "@/types/contentful";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,11 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const coverUrl = (worksRes.items[0]?.fields.photos ?? [])
     .filter((p): p is NonNullable<typeof p> => p !== undefined)[0]
     ?.fields.file?.url;
+  const ogImages = coverUrl ? toOgImage(coverUrl) : [];
   return {
     title: "Works",
     openGraph: {
       title: `Works | ${artistName}`,
-      ...(coverUrl ? { images: toOgImage(coverUrl) } : {}),
+      ...(ogImages.length > 0 ? { images: ogImages } : {}),
     },
   };
 }
@@ -41,12 +44,18 @@ export default async function WorksPage() {
       </header>
       <div className="grid grid-cols-1 border-t border-zinc-200 sm:grid-cols-2 dark:border-zinc-800">
         {entries.items.map((entry) => {
-          if (!entry.fields.slug) return null;
+          const slug = toPathSegment(entry.fields.slug);
+          if (!slug) return null;
 
           const photos = (entry.fields.photos ?? []).filter(
             (p): p is NonNullable<typeof p> => p !== undefined,
           );
           const cover = photos[0];
+          const coverUrl = toContentfulImageUrl(cover?.fields.file?.url, {
+            w: 1200,
+            fm: "webp",
+            q: 80,
+          });
 
           const dateParts = entry.fields.date?.split("T")[0].split("-") ?? [];
           const [year, month, day] = dateParts;
@@ -54,11 +63,11 @@ export default async function WorksPage() {
           return (
             <Link
               key={entry.sys.id}
-              href={`/works/${entry.fields.slug}`}
+              href={`/works/${slug}`}
               className="group border-b border-r border-zinc-200 dark:border-zinc-800"
             >
               {/* カバー画像 */}
-              {cover ? (
+              {cover && coverUrl ? (
                 <div
                   className="relative w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900"
                   style={{
@@ -66,7 +75,7 @@ export default async function WorksPage() {
                   }}
                 >
                   <Image
-                    src={`https:${cover.fields.file?.url}?w=1200&fm=webp&q=80`}
+                    src={coverUrl}
                     alt={cover.fields.title ?? ""}
                     fill
                     sizes="(max-width: 640px) 100vw, 50vw"

@@ -1,3 +1,19 @@
-ignoredBuiltDependencies:
-  - sharp
-  - unrs-resolver
+saveExact: true
+strictDepBuilds: true
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+trustLockfile: false
+trustPolicyExclude:
+  # Audited transitive packages without trusted-publisher provenance.
+  # Keep these exceptions version-scoped so upgrades are reviewed again.
+  - eslint-import-resolver-typescript@3.10.1
+  - semver@6.3.1
+
+# Dependency lifecycle scripts are denied unless they have been reviewed here.
+# These two packages were intentionally ignored by the previous pnpm 10 policy.
+allowBuilds:
+  sharp@0.35.4: false
+  unrs-resolver@1.12.2: false
