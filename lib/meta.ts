@@ -1,14 +1,34 @@
 import { contentfulClient } from "./contentful";
 import { toContentfulImageUrl } from "./contentful-image";
+import { normalizeSeoText } from "./seo";
 import type { AboutSkeleton } from "@/types/contentful";
 
-export async function getArtistName(): Promise<string> {
+export type ArtistProfile = {
+  name: string;
+  description?: string;
+  instagram?: string;
+};
+
+export async function getArtistProfile(): Promise<ArtistProfile> {
   const res = await contentfulClient.getEntries<AboutSkeleton>({
     content_type: "about",
     limit: 1,
     locale: "ja-JP",
   });
-  return res.items[0]?.fields.name ?? "Portfolio";
+  const fields = res.items[0]?.fields;
+  const name = normalizeSeoText(fields?.name) || "Portfolio";
+  const description = normalizeSeoText(fields?.description);
+  const instagram = normalizeSeoText(fields?.instagram);
+
+  return {
+    name,
+    ...(description ? { description } : {}),
+    ...(instagram ? { instagram } : {}),
+  };
+}
+
+export async function getArtistName(): Promise<string> {
+  return (await getArtistProfile()).name;
 }
 
 export function toOgImage(fileUrl: string): { url: string; width: number; height: number }[] {

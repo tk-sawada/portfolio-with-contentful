@@ -5,6 +5,7 @@ import { contentfulClient } from "@/lib/contentful";
 import { getArtistName, toOgImage } from "@/lib/meta";
 import { toContentfulImageUrl } from "@/lib/contentful-image";
 import { toPathSegment } from "@/lib/contentful-values";
+import { createPageMetadata, toMetaDescription } from "@/lib/seo";
 import type { WorksSkeleton } from "@/types/contentful";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,13 +21,18 @@ export async function generateMetadata(): Promise<Metadata> {
     .filter((p): p is NonNullable<typeof p> => p !== undefined)[0]
     ?.fields.file?.url;
   const ogImages = coverUrl ? toOgImage(coverUrl) : [];
-  return {
+  const description = toMetaDescription(
+    undefined,
+    `${artistName}の写真作品一覧。`,
+  );
+  return createPageMetadata({
     title: "Works",
-    openGraph: {
-      title: `Works | ${artistName}`,
-      ...(ogImages.length > 0 ? { images: ogImages } : {}),
-    },
-  };
+    openGraphTitle: `Works | ${artistName}`,
+    description,
+    path: "/works",
+    siteName: artistName,
+    images: ogImages,
+  });
 }
 
 export default async function WorksPage() {

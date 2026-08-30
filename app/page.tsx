@@ -1,32 +1,41 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { contentfulClient } from "@/lib/contentful";
-import { getArtistName, toOgImage } from "@/lib/meta";
+import { getArtistProfile, toOgImage } from "@/lib/meta";
 import { toContentfulImageUrl } from "@/lib/contentful-image";
 import { toPathSegment } from "@/lib/contentful-values";
+import { createPageMetadata, toMetaDescription } from "@/lib/seo";
 import type { WorksSkeleton, NewsSkeleton } from "@/types/contentful";
 import WorksCoverSlideshow from "./components/works-cover-slideshow";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [worksRes, artistName] = await Promise.all([
+  const [worksRes, artistProfile] = await Promise.all([
     contentfulClient.withoutUnresolvableLinks.getEntries<WorksSkeleton>({
       content_type: "works",
       order: ["-fields.date"],
       limit: 1,
     }),
-    getArtistName(),
+    getArtistProfile(),
   ]);
+  const artistName = artistProfile.name;
   const coverUrl = (worksRes.items[0]?.fields.photos ?? [])
     .filter((p): p is NonNullable<typeof p> => p !== undefined)[0]
     ?.fields.file?.url;
   const ogImages = coverUrl ? toOgImage(coverUrl) : [];
-  return {
+  const description = toMetaDescription(
+    artistProfile.description
+      ? `${artistName} — ${artistProfile.description}。写真作品、経歴、最新情報を掲載しています。`
+      : undefined,
+    `${artistName}の写真ポートフォリオ。作品、経歴、最新情報を掲載しています。`,
+  );
+  return createPageMetadata({
     title: { absolute: artistName },
-    openGraph: {
-      title: artistName,
-      ...(ogImages.length > 0 ? { images: ogImages } : {}),
-    },
-  };
+    openGraphTitle: artistName,
+    description,
+    path: "/",
+    siteName: artistName,
+    images: ogImages,
+  });
 }
 
 export default async function HomePage() {
@@ -86,6 +95,7 @@ export default async function HomePage() {
 
   return (
     <main className="">
+      <h1 className="sr-only">Photography Portfolio</h1>
       <div className={`grid grid-cols-1 border-t border-zinc-200 dark:border-zinc-800 ${showNews ? "sm:grid-cols-2" : ""}`}>
 
         {/* Works */}

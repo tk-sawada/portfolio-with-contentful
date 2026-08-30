@@ -7,7 +7,8 @@ jest.mock("@/lib/contentful", () => ({
 
 process.env.CTF_SPACE_ID = "space";
 
-import { toOgImage } from "@/lib/meta";
+import { getArtistProfile, toOgImage } from "@/lib/meta";
+import { contentfulClient } from "@/lib/contentful";
 
 describe("toOgImage", () => {
   test("Contentful の相対 URL を絶対 URL に変換する", () => {
@@ -42,5 +43,30 @@ describe("toOgImage", () => {
   test("別ドメインまたは別 Space の画像を拒否する", () => {
     expect(toOgImage("//evil.example/space/asset/photo.jpg")).toEqual([]);
     expect(toOgImage("//images.ctfassets.net/other/asset/photo.jpg")).toEqual([]);
+  });
+});
+
+describe("getArtistProfile", () => {
+  test("Contentful values are normalized", async () => {
+    jest.mocked(contentfulClient.getEntries).mockResolvedValueOnce({
+      items: [{
+        fields: {
+          name: "  Artist Name  ",
+          description: " Photographer\nTokyo ",
+          instagram: " artist ",
+        },
+      }],
+    } as never);
+
+    await expect(getArtistProfile()).resolves.toEqual({
+      name: "Artist Name",
+      description: "Photographer Tokyo",
+      instagram: "artist",
+    });
+  });
+
+  test("missing Contentful values use a stable fallback", async () => {
+    jest.mocked(contentfulClient.getEntries).mockResolvedValueOnce({ items: [] } as never);
+    await expect(getArtistProfile()).resolves.toEqual({ name: "Portfolio" });
   });
 });

@@ -4,10 +4,12 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import NavLinks from "./components/nav-links";
 import HeaderName from "./components/header-name";
+import JsonLd from "./components/json-ld";
 import { contentfulClient } from "@/lib/contentful";
-import { getArtistName } from "@/lib/meta";
+import { getArtistProfile } from "@/lib/meta";
 import { getSiteUrl } from "@/lib/env";
-import { toSafeAccentColor } from "@/lib/contentful-values";
+import { normalizeSeoText, toAbsoluteSiteUrl, toMetaDescription } from "@/lib/seo";
+import { toInstagramHandle, toSafeAccentColor } from "@/lib/contentful-values";
 import type { AboutSkeleton } from "@/types/contentful";
 import "./globals.css";
 
@@ -22,15 +24,23 @@ const geistMono = Geist_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const name = await getArtistName();
+  const { name, description: profileDescription } = await getArtistProfile();
+  const description = toMetaDescription(
+    profileDescription
+      ? `${name} — ${profileDescription}。写真作品、経歴、最新情報を掲載しています。`
+      : undefined,
+    `${name}の写真ポートフォリオ。作品、経歴、最新情報を掲載しています。`,
+  );
   return {
     title: {
       default: name,
       template: `%s | ${name}`,
     },
-    description: "Photography Portfolio",
+    description,
     metadataBase: getSiteUrl(),
     openGraph: {
+      title: name,
+      description,
       siteName: name,
       type: "website",
       locale: "ja_JP",
@@ -64,12 +74,49 @@ export default async function RootLayout({
   const color = toSafeAccentColor(jaAbout?.fields.color);
   const jaName = jaAbout?.fields.name ?? "";
   const enName = enAbout?.fields.name ?? "";
+  const artistName = normalizeSeoText(jaName) || normalizeSeoText(enName) || "Portfolio";
+  const instagram = toInstagramHandle(jaAbout?.fields.instagram);
+  const homeUrl = toAbsoluteSiteUrl("/");
+  const aboutUrl = toAbsoluteSiteUrl("/about");
+  const profileDescription = normalizeSeoText(jaAbout?.fields.description);
+  const description = toMetaDescription(
+    profileDescription
+      ? `${artistName} — ${profileDescription}。写真作品、経歴、最新情報を掲載しています。`
+      : undefined,
+    `${artistName}の写真ポートフォリオ。作品、経歴、最新情報を掲載しています。`,
+  );
+  const personId = `${homeUrl}#person`;
 
   return (
     <html lang="ja">
       <body
         className={`${geistSans.variable} ${geistMono.variable} min-h-dvh bg-white antialiased dark:bg-zinc-950`}
       >
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebSite",
+                "@id": `${homeUrl}#website`,
+                url: homeUrl,
+                name: artistName,
+                description,
+                inLanguage: "ja",
+              },
+              {
+                "@type": "Person",
+                "@id": personId,
+                url: aboutUrl,
+                name: artistName,
+                description,
+                ...(instagram
+                  ? { sameAs: [`https://www.instagram.com/${instagram}/`] }
+                  : {}),
+              },
+            ],
+          }}
+        />
         <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
           <div className="flex flex-col gap-3 px-8 py-4 sm:flex-row sm:items-center sm:justify-between sm:py-5 sm:px-12 lg:px-16">
             <Link

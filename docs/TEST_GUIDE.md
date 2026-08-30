@@ -62,12 +62,15 @@ pnpm test:watch
 | `__tests__/lib/meta.test.ts` | `lib/meta.ts` | Contentful画像のSpace/host制限、OGPサイズと変換パラメーター |
 | `__tests__/lib/env.test.ts` | `lib/env.ts` | 必須シークレット、Space ID、公開サイトオリジンの検証 |
 | `__tests__/lib/contentful-values.test.ts` | `lib/contentful-values.ts` | 色、Instagramハンドル、パスセグメントの検証 |
+| `__tests__/lib/seo.test.ts` | `lib/seo.ts` | 空白の正規化、description のフォールバックと切り詰め、Rich Text のプレーンテキスト化、サイト絶対 URL のオリジン固定、JSON-LD の安全なシリアライズ、canonical / OGP / Twitter メタデータの生成 |
+| `__tests__/app/robots.test.ts` | `app/robots.ts` | クロール許可と `sitemap.xml` URL の出力 |
+| `__tests__/app/sitemap.test.ts` | `app/sitemap.ts` | 静的ページ・Works・News の URL と画像の列挙、カーソルページネーション、不正パスの除外、Contentful 障害時の静的 URL フォールバック |
 
 ### 期待する結果
 
 ```
-Test Suites: 4 passed, 4 total
-Tests:       27 passed, 27 total
+Test Suites: 7 passed, 7 total
+Tests:       39 passed, 39 total
 ```
 
 ---
@@ -88,6 +91,9 @@ pnpm start
 # テスト実行
 pnpm test:e2e
 ```
+
+> `e2e/seo.spec.ts` の canonical / sitemap の検証は、`NEXT_PUBLIC_SITE_URL` がテスト対象のオリジンと一致していることを前提にしています。
+> ローカルで実行する場合は `NEXT_PUBLIC_SITE_URL=http://localhost:3000` を設定した状態でビルド・起動してください。
 
 ### 3-2. 特定ホストに対して実行
 
@@ -141,10 +147,19 @@ PLAYWRIGHT_BASE_URL=http://192.168.1.12:3000 pnpm test:e2e:ui
 | News 詳細 | タイトルリンク → `/news/:id` へ遷移、「← News」リンクの表示 |
 | Works 詳細 | タイトルリンク → `/works/:slug` へ遷移 |
 
+#### `e2e/seo.spec.ts` — SEO テスト
+
+| テスト | 確認内容 |
+|---|---|
+| メタデータ | `/` `/works` `/news` `/biography` `/about` に `meta description` と自己参照 canonical が存在 |
+| 構造化データ | トップページの JSON-LD に `WebSite` と `Person` が含まれる |
+| robots.txt | HTTP 200、`Allow: /`、`Sitemap:` で `sitemap.xml` を指定 |
+| sitemap.xml | HTTP 200、全静的ページの `<loc>` を含む |
+
 ### 期待する結果
 
 ```
-46 passed (chromium + mobile-chrome)
+62 passed (chromium + mobile-chrome)
 ```
 
 ### レポートの確認

@@ -4,13 +4,26 @@ import type { Metadata } from "next";
 import { documentToReactComponents } from "@contentful/rich-text-react-renderer";
 import { BLOCKS } from "@contentful/rich-text-types";
 import { contentfulClient } from "@/lib/contentful";
+import { getArtistName } from "@/lib/meta";
 import { isSafeExternalUrl } from "@/lib/url";
 import { toPathSegment } from "@/lib/contentful-values";
+import { createPageMetadata, toMetaDescription } from "@/lib/seo";
 import type { NewsSkeleton } from "@/types/contentful";
 
-export const metadata: Metadata = {
-  title: "News",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const artistName = await getArtistName();
+  const description = toMetaDescription(
+    undefined,
+    `${artistName}の最新情報、展示、掲載情報などのお知らせ。`,
+  );
+  return createPageMetadata({
+    title: "News",
+    openGraphTitle: `News | ${artistName}`,
+    description,
+    path: "/news",
+    siteName: artistName,
+  });
+}
 
 const richTextOptions = {
   renderNode: {

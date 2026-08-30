@@ -1,10 +1,23 @@
 import type { Metadata } from "next";
 import { contentfulClient } from "@/lib/contentful";
+import { getArtistName } from "@/lib/meta";
+import { createPageMetadata, toMetaDescription } from "@/lib/seo";
 import type { BiographySkeleton } from "@/types/contentful";
 
-export const metadata: Metadata = {
-  title: "Biography",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const artistName = await getArtistName();
+  const description = toMetaDescription(
+    undefined,
+    `${artistName}の経歴、展示、活動履歴。`,
+  );
+  return createPageMetadata({
+    title: "Biography",
+    openGraphTitle: `Biography | ${artistName}`,
+    description,
+    path: "/biography",
+    siteName: artistName,
+  });
+}
 
 export default async function BiographyPage() {
   const entries = await contentfulClient.getEntries<BiographySkeleton>({
