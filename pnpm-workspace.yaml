@@ -11,9 +11,13 @@ trustPolicyExclude:
   # Keep these exceptions version-scoped so upgrades are reviewed again.
   - eslint-import-resolver-typescript@3.10.1
   - semver@6.3.1
+  # Puppeteer 25.19.0 pins this release; npm signatures and tarball integrity
+  # were verified against the official source on 2026-12-04.
+  - chromium-bidi@157.0.8090-0
 
 # Dependency lifecycle scripts are denied unless they have been reviewed here.
-# These two packages were intentionally ignored by the previous pnpm 10 policy.
+# Use the reviewed prebuilt binaries without running install scripts.
 allowBuilds:
-  sharp@0.35.4: false
-  unrs-resolver@1.12.2: false
+  '@parcel/watcher@2.6.0': false
+  sharp@0.35.6: false
+  unrs-resolver@1.13.0: false

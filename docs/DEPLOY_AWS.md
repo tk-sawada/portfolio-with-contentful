@@ -14,7 +14,7 @@ AWS Amplify の **Amplify Hosting** を使ってデプロイします。
 | AWS アカウント | 作成済みであること |
 | GitHub リポジトリ | コードがプッシュ済みであること |
 | Contentful | Space ID・CDA Access Token を取得済みであること |
-| Node.js | 24.20.0 LTS |
+| Node.js | 24.23.0 LTS |
 | パッケージマネージャー | pnpm 11.24.0 |
 
 ---
@@ -62,8 +62,8 @@ frontend:
   phases:
     preBuild:
       commands:
-        - nvm install 24.20.0
-        - nvm use 24.20.0
+        - nvm install 24.23.0
+        - nvm use 24.23.0
         - corepack enable
         - corepack prepare pnpm@11.24.0 --activate
         - node --version
@@ -158,6 +158,17 @@ pnpm perf:psi https://xxxxxx.amplifyapp.com
 
 `main` ブランチへのプッシュで自動的に再デプロイが実行されます。
 設定は Amplify コンソール「App settings」→「Repository settings」で変更できます。
+
+### 依存更新の検証
+
+2026-12-04時点では、東京リージョンのアプリ `d33ng3udlwzbar` に接続されているのは本番の `main` だけです。依存更新の検証は別のGitブランチをAmplifyへ接続し、検証URLでビルド・表示を確認してから `main` へ反映します。
+
+- Contentfulの認証情報はAmplifyの環境変数を使用します。ローカルへコピーする必要はありません。
+- 検証ブランチの `NEXT_PUBLIC_SITE_URL` は、その検証URLへ上書きします。canonical、robots、sitemapもそのURLを前提に検証します。
+- ビルドログでNode.js、pnpm、Next.jsのバージョンとコミットIDを確認し、上記の疎通・ヘッダー・E2Eに加えてContentful画像の表示を確認します。
+- Amplify Hostingはビルド時のNode.jsのメジャーバージョンに対応するマネージド実行環境を使用します。`nvm`で固定するのはビルド環境であり、SSR実行環境のパッチ番号を固定する設定ではありません。
+
+Node.js 26は最新LTSですが、[Amplify Hostingの対応ランタイム](https://docs.aws.amazon.com/amplify/hosting/userguide/ssr-supported-features.html)に合わせて24系を使用します。更新内容・残存する開発依存の監査指摘は [`SECURITY_UPGRADE.md`](SECURITY_UPGRADE.md) を参照してください。
 
 ---
 

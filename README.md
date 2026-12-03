@@ -6,11 +6,12 @@ Next.js + Contentful で構築した写真家向けポートフォリオサイ�
 
 | 項目 | 内容 |
 |---|---|
-| Runtime | Node.js 24.20.0 LTS |
-| Framework | Next.js 16.3.3 (App Router) |
+| Runtime | Node.js 24.23.0 LTS (Amplify対応の24系) |
+| Framework | Next.js 16.5.0 (App Router / Active LTS) |
+| UI | React / React DOM 19.3.1 |
 | Language | TypeScript 5.9.3 |
 | Styling | Tailwind CSS 4.3.3 |
-| CMS | Contentful CDA (`contentful` 11.12.9) |
+| CMS | Contentful CDA (`contentful` 11.12.10) |
 | Package Manager | pnpm 11.24.0 |
 
 ## ページ構成

@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@11.24.0",
   "engines": {
-    "node": "24.20.x",
+    "node": "24.23.x",
     "pnpm": "11.24.0"
   },
   "scripts": {
@@ -27,10 +27,10 @@
   "dependencies": {
     "@contentful/rich-text-react-renderer": "16.2.2",
     "@contentful/rich-text-types": "17.2.7",
-    "contentful": "11.12.9",
-    "next": "16.3.3",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "contentful": "11.12.10",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",
@@ -38,15 +38,15 @@
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.2",
     "@types/jest": "30.0.0",
-    "@types/node": "24.13.3",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.5",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "chrome-launcher": "1.2.1",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.3.3",
+    "eslint-config-next": "16.5.0",
     "flatted": "3.4.4",
-    "jest": "30.4.2",
-    "jest-environment-jsdom": "30.4.1",
+    "jest": "30.5.2",
+    "jest-environment-jsdom": "30.5.2",
     "lighthouse": "13.4.1",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3"

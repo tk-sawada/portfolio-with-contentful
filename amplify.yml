@@ -3,8 +3,8 @@ frontend:
   phases:
     preBuild:
       commands:
-        - nvm install 24.20.0
-        - nvm use 24.20.0
+        - nvm install 24.23.0
+        - nvm use 24.23.0
         - corepack enable
         - corepack prepare pnpm@11.24.0 --activate
         - node --version
