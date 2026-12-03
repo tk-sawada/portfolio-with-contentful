@@ -161,11 +161,14 @@ pnpm perf:psi https://xxxxxx.amplifyapp.com
 
 ### 依存更新の検証
 
-2026-12-04時点では、東京リージョンのアプリ `d33ng3udlwzbar` に接続されているのは本番の `main` だけです。依存更新の検証は別のGitブランチをAmplifyへ接続し、検証URLでビルド・表示を確認してから `main` へ反映します。
+2026-12-04に、東京リージョンの既存アプリ `d33ng3udlwzbar` へ検証ブランチ `security-update-20261204` を接続しました。検証URLは <https://security-update-20261204.d33ng3udlwzbar.amplifyapp.com/> です。コミット `e7fa397` のジョブ1はビルド・デプロイ・検証がすべて成功しました。本番 `main` への反映はまだ実施していません。
 
 - Contentfulの認証情報はAmplifyの環境変数を使用します。ローカルへコピーする必要はありません。
-- 検証ブランチの `NEXT_PUBLIC_SITE_URL` は、その検証URLへ上書きします。canonical、robots、sitemapもそのURLを前提に検証します。
+- 検証ブランチの `NEXT_PUBLIC_SITE_URL` は、その検証URLへ上書き済みです。canonical、robots、sitemapもそのURLを前提に検証します。
+- 検証ブランチの自動ビルドは無効です。GitHubへプッシュするだけでは公開内容は変わりません。更新を再検証するときはAmplifyコンソールから手動でビルド・デプロイしてください。
+- 既存アプリとWAFを共有しています。新しいアプリやWeb ACLは作成していません。
 - ビルドログでNode.js、pnpm、Next.jsのバージョンとコミットIDを確認し、上記の疎通・ヘッダー・E2Eに加えてContentful画像の表示を確認します。
+- 初回公開時はAmplifyの仮ページもHTTP 200を返します。BUILD / DEPLOY / VERIFYのすべてが成功し、実際のアプリが表示されることを確認してからE2Eを実行してください。
 - Amplify Hostingはビルド時のNode.jsのメジャーバージョンに対応するマネージド実行環境を使用します。`nvm`で固定するのはビルド環境であり、SSR実行環境のパッチ番号を固定する設定ではありません。
 
 Node.js 26は最新LTSですが、[Amplify Hostingの対応ランタイム](https://docs.aws.amazon.com/amplify/hosting/userguide/ssr-supported-features.html)に合わせて24系を使用します。更新内容・残存する開発依存の監査指摘は [`SECURITY_UPGRADE.md`](SECURITY_UPGRADE.md) を参照してください。

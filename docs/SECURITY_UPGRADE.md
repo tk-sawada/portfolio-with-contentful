@@ -32,7 +32,7 @@ Node.js本体は `pnpm audit` の対象外。**12月9日以降に24系を含む�
 
 - [Next.js 16.5](https://nextjs.org/blog/next-16-5)のTurbopack高速化・ディスクキャッシュ整理はビルド側で利用でき、アプリの書き換えは不要。`use cache: remote`の再利用は現行のContentful取得処理では使っていない。実験的な画像safe mode / Go Route Handlersは今回有効にしない。
 - [React 19.3](https://react.dev/blog/2026/09/09/react-19-3)のView Transitionsは `app/components/works-cover-slideshow.tsx` の演出を見直す際の候補。ただし既存のopacity切替は継続動作するため、セキュリティ更新に伴う必須移行はない。Fragment refsやTrusted Typesも今回の更新に必須ではない。
-- アプリの実装と既存の型・テストを突合し、アプリソースの変更は不要と判断した。Contentful SDKの実データでの互換性はAmplify上のビルドで別途検証する。
+- アプリの実装と既存の型・テストを突合し、アプリソースの変更は不要と判断した。Contentful SDKの実データ取得もAmplify上のビルドと公開後の表示で確認した。
 
 ## Runtime and dependency policy
 
@@ -88,8 +88,11 @@ Node.js本体は `pnpm audit` の対象外。**12月9日以降に24系を含む�
 | ネイティブ依存 | — | sharpのWebP生成・リサイズ、unrs-resolver、Parcel watcher読み込み成功（macOS） |
 | Next.js本番ビルド | — | 独立した一時コピー・Contentful fixtureで12ページ生成成功 |
 | Playwright E2E | — | 同fixtureの本番サーバーで62件成功（PC / Pixel 5） |
+| Amplifyビルド・デプロイ | — | 検証ブランチのジョブ1で成功（実Contentful接続） |
+| Amplify公開URLのE2E | — | 62件成功、失敗・再試行・スキップなし（PC / Pixel 5、20.9秒） |
+| Amplifyの画像最適化 | — | 各端末で実画像5枚の表示、画像応答6件のHTTP 200を確認 |
 
-ローカルのビルド・E2Eは一時コピーの `lib/contentful.ts` だけを検証用データに置き換えて実行した。リポジトリのContentful接続処理は変更していない。fixtureの画像URLは架空のため404となり、実画像の取得成功を意味しない。実データ取得と画像表示はAmplifyで検証する。E2Eはナビゲーション、詳細ページ遷移、404、セキュリティヘッダー、canonical・構造化データ・robots・sitemapを検証した。
+ローカルのビルド・E2Eは一時コピーの `lib/contentful.ts` だけを検証用データに置き換えて実行した。リポジトリのContentful接続処理は変更していない。fixtureの画像URLは架空のため404となり、実画像の取得成功を意味しない。実データ取得と画像表示は後述のAmplify検証で別途確認した。E2Eはナビゲーション、詳細ページ遷移、404、セキュリティヘッダー、canonical・構造化データ・robots・sitemapを検証した。
 
 ### Remaining development-only advisories
 
@@ -106,8 +109,19 @@ Node.js本体は `pnpm audit` の対象外。**12月9日以降に24系を含む�
 
 ### Amplify verification
 
-2026-12-04にAWSコンソールで東京リージョンのアプリ `d33ng3udlwzbar` を確認。接続ブランチは `main` のみ、フレームワークは `Next.js - SSR`、自動ビルドは有効。更新前のコミット `5e84967` はジョブ21でビルド・デプロイ成功していた。
+2026-12-04に東京リージョンの既存アプリ `d33ng3udlwzbar` へ `security-update-20261204` を接続し、検証URLを公開した。フレームワークは `Next.js - SSR`。本番 `main` のコミット `5e84967` とジョブ21は変更していない。
 
-アプリ共通環境変数に `CTF_SPACE_ID`、`CTF_CDA_ACCESS_TOKEN`、`NEXT_PUBLIC_SITE_URL` が存在することを、値を表示せず確認した。ブランチ自動作成は無効。検証用に `security-update-20261204` を接続し、URLだけをブランチ設定で上書きする。
+- 検証URL: <https://security-update-20261204.d33ng3udlwzbar.amplifyapp.com/>
+- デプロイ対象: `e7fa3978770a33068a9c09f166cdfdca709d4085`、ジョブ1。
+- BUILD / DEPLOY / VERIFYはすべて `SUCCEED`。実行時間は2026-12-04 08:37–08:41 JST、ビルド約3分42秒、ビルドから検証完了まで約4分4秒。
+- ビルドログでNode.js 24.23.0、pnpm 11.24.0、Next.js 16.5.0、コンパイル・静的ページ生成・ビルド完了を確認した。
+- アプリ共通の `CTF_SPACE_ID` / `CTF_CDA_ACCESS_TOKEN` を継承し、Contentfulの実データを取得できた。認証情報はローカルへコピーしていない。
+- `NEXT_PUBLIC_SITE_URL` だけを検証URLへブランチ単位で上書きした。
+- 検証ブランチの自動ビルドは無効。次のデプロイは手動で実行する。アプリのブランチ自動作成も無効のまま。
+- 既存アプリのWAFを共有し、新しいアプリ・Web ACL・データベースは作成していない。
+- 公開URLに対するE2Eは62件すべて成功した（失敗・再試行・スキップなし、20.9秒）。セキュリティヘッダーと検証URLに対応するcanonical・構造化データ・robots・sitemapも確認した。
+- PC / Pixel 5でトップ、作品一覧、作品詳細の実画像を各5枚確認した。各端末で `/_next/image` の画像応答6件がすべてHTTP 200となり、Contentful画像をデコード・表示できた。ブラウザーの未処理実行エラーは0件。
 
-Amplify HostingはNode.js 24に対応し、ビルドで使ったメジャーバージョンに対応するSSRランタイムを選ぶ。パッチ番号はAWS管理のため、ビルドの24.23.0固定と実行環境のパッチ適用は区別する。現在のアプリはNext.js 16.3.3で稼働しているが、この事実だけでは16.5.0の実機互換性確認にはならない。更新後のAmplifyビルド・実データ検証は検証ブランチで実施する。
+初回のE2E開始時はDEPLOYがまだ完了しておらず、Amplifyの「Welcome」仮ページがHTTP 200を返していたため、ナビゲーション1件と画像確認が失敗した。デプロイ全工程の成功を確認してから再実行した。HTTP 200だけでは初回公開の完了判定に使わない。
+
+Amplify HostingはNode.js 24に対応し、ビルドで使ったメジャーバージョンに対応するSSRランタイムを選ぶ。パッチ番号はAWS管理のため、ビルドの24.23.0固定と実行環境のパッチ適用は区別する。今回の成功は、このアプリと検証した機能でのNext.js 16.5.0の動作確認であり、Amplify上のすべてのNext.js機能を検証したものではない。
