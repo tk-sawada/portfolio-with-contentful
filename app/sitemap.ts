@@ -77,7 +77,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const images = (entry.fields.photos ?? []).flatMap((photo) => {
       const imageUrl = toContentfulImageUrl(photo?.fields.file?.url);
-      return imageUrl ? [imageUrl] : [];
+      // Next.js writes image URLs into XML without escaping them.
+      return imageUrl ? [imageUrl.replaceAll("&", "&amp;")] : [];
     });
     const lastModified = validLastModified(entry.sys.updatedAt);
 

@@ -18,6 +18,8 @@ describe("Contentful values", () => {
   test("path segments are encoded and separators are rejected", () => {
     expect(toPathSegment("日本語 title")).toBe("%E6%97%A5%E6%9C%AC%E8%AA%9E%20title");
     expect(toPathSegment("../admin")).toBeNull();
+    expect(toPathSegment(".")).toBeNull();
+    expect(toPathSegment("..")).toBeNull();
     expect(toPathSegment("item?redirect=https://evil.example")).toBeNull();
   });
 });

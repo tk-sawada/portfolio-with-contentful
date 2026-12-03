@@ -26,12 +26,12 @@ test.describe("トップページ", () => {
 
   test("WORKS セクションが存在する", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("WORKS")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Works", exact: true })).toBeVisible();
   });
 
   test("NEWS セクションが存在する", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("NEWS")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "News", exact: true })).toBeVisible();
   });
 });
 
@@ -91,6 +91,6 @@ test.describe("404 ページ", () => {
 
   test("404 ページにホームへのリンクがある", async ({ page }) => {
     await page.goto("/this-page-does-not-exist-xyz");
-    await expect(page.getByRole("link", { name: /home/i })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: /home/i })).toBeVisible();
   });
 });

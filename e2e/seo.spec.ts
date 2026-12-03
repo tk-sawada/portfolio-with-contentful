@@ -6,16 +6,19 @@ test.describe("SEO metadata", () => {
   for (const path of staticPages) {
     test(`${path} has a description and self-referencing canonical URL`, async ({ page }) => {
       await page.goto(path);
-      const expectedCanonical = new URL(path, page.url()).toString();
+      const expectedCanonical = new URL(path, page.url()).href;
 
       await expect(page.locator('meta[name="description"]')).toHaveAttribute(
         "content",
         /\S+/,
       );
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-        "href",
-        expectedCanonical,
-      );
+      // Next.js renders the root canonical as the bare origin (no trailing
+      // slash), so compare normalized URLs rather than raw attribute strings.
+      const canonical = page.locator('link[rel="canonical"]');
+      await expect.poll(async () => {
+        const href = await canonical.getAttribute("href");
+        return href ? new URL(href).href : null;
+      }).toBe(expectedCanonical);
     });
   }
 

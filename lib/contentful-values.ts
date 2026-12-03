@@ -9,10 +9,12 @@ export function toInstagramHandle(value: string | undefined): string | null {
   return handle && /^[a-z0-9._]{1,30}$/i.test(handle) ? handle : null;
 }
 
-/** Return a URL-safe segment while rejecting separators and control characters. */
+/** Return a URL-safe segment; reject separators, dot segments, and control characters. */
 export function toPathSegment(value: string | undefined): string | null {
   if (
     !value ||
+    value === "." ||
+    value === ".." ||
     value.length > 128 ||
     value !== value.trim() ||
     /[\/\\?#\u0000-\u001f\u007f]/.test(value)

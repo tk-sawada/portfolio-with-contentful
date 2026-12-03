@@ -38,7 +38,7 @@ describe("sitemap metadata route", () => {
         sys: { id: "work-id", updatedAt: "2026-08-01T00:00:00.000Z" },
         fields: {
           slug: "sample-work",
-          photos: [{ fields: { file: { url: "//images.ctfassets.net/space/a/photo.jpg" } } }],
+          photos: [{ fields: { file: { url: "//images.ctfassets.net/space/a/photo&test.jpg" } } }],
         },
       }],
     } as never);
@@ -57,7 +57,7 @@ describe("sitemap metadata route", () => {
       expect.objectContaining({
         url: "https://portfolio.example/works/sample-work",
         lastModified: "2026-08-01T00:00:00.000Z",
-        images: ["https://images.ctfassets.net/space/a/photo.jpg"],
+        images: ["https://images.ctfassets.net/space/a/photo&amp;test.jpg"],
       }),
       expect.objectContaining({
         url: "https://portfolio.example/news/news-id",
