@@ -109,7 +109,7 @@ Node.js本体は `pnpm audit` の対象外。**12月9日以降に24系を含む�
 
 ### Amplify verification
 
-2026-12-04に東京リージョンの既存アプリ `d33ng3udlwzbar` へ `security-update-20261204` を接続し、検証URLを公開した。フレームワークは `Next.js - SSR`。本番 `main` のコミット `5e84967` とジョブ21は変更していない。
+2026-12-04に東京リージョンの既存アプリ `d33ng3udlwzbar` へ `security-update-20261204` を接続し、検証URLを公開した。フレームワークは `Next.js - SSR`。検証環境の公開時点では、本番 `main` のコミット `5e84967` とジョブ21を維持した。その後の本番反映は次節に記録する。
 
 - 検証URL: <https://security-update-20261204.d33ng3udlwzbar.amplifyapp.com/>
 - デプロイ対象: `e7fa3978770a33068a9c09f166cdfdca709d4085`、ジョブ1。
@@ -125,3 +125,17 @@ Node.js本体は `pnpm audit` の対象外。**12月9日以降に24系を含む�
 初回のE2E開始時はDEPLOYがまだ完了しておらず、Amplifyの「Welcome」仮ページがHTTP 200を返していたため、ナビゲーション1件と画像確認が失敗した。デプロイ全工程の成功を確認してから再実行した。HTTP 200だけでは初回公開の完了判定に使わない。
 
 Amplify HostingはNode.js 24に対応し、ビルドで使ったメジャーバージョンに対応するSSRランタイムを選ぶ。パッチ番号はAWS管理のため、ビルドの24.23.0固定と実行環境のパッチ適用は区別する。今回の成功は、このアプリと検証した機能でのNext.js 16.5.0の動作確認であり、Amplify上のすべてのNext.js機能を検証したものではない。
+
+### Production deployment
+
+2026-12-04、利用者の本番反映指示に従い、検証済みの変更を `main` へfast-forwardで反映した。
+
+- 本番URL: <https://sawadango.com/>
+- デプロイ対象: `dad61be310599c96bc2441aef3b428b1b265e59a`、本番ジョブ22。検証環境で公開した `e7fa397` との差分は検証記録の2ファイルのみで、アプリ・依存・ビルド設定は同一。
+- BUILD / DEPLOY / VERIFYはすべて `SUCCEED`。2026-12-04 09:04:15–09:08:53 JST、約4分38秒。
+- 本番ビルドログでNode.js 24.23.0、pnpm 11.24.0、Next.js 16.5.0とビルド完了を確認した。
+- 本番URLのPlaywright E2Eは62件成功（PC / Pixel 5、23.2秒、失敗・再試行・スキップなし）。画面遷移、404、セキュリティヘッダー、本番URLに対応するcanonical・構造化データ・robots・sitemapを確認した。
+- 各端末でトップ・作品一覧・作品詳細の実画像5枚を表示確認。各端末の画像最適化応答6件はすべてHTTP 200、未処理のブラウザー実行エラーは0件。
+- 本番のContentful認証情報と `NEXT_PUBLIC_SITE_URL=https://sawadango.com` は既存のAmplify設定を使用した。
+
+本番検証記録の追記は文書のみの変更であり、コミット末尾の `[skip-cd]` で不要な再ビルドを省略する。本番ジョブ22が公開したアプリコードは変更しない。[Amplify Hosting公式手順](https://docs.aws.amazon.com/amplify/hosting/userguide/edit-build-settings.html)

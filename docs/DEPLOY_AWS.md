@@ -161,7 +161,9 @@ pnpm perf:psi https://xxxxxx.amplifyapp.com
 
 ### 依存更新の検証
 
-2026-12-04に、東京リージョンの既存アプリ `d33ng3udlwzbar` へ検証ブランチ `security-update-20261204` を接続しました。検証URLは <https://security-update-20261204.d33ng3udlwzbar.amplifyapp.com/> です。コミット `e7fa397` のジョブ1はビルド・デプロイ・検証がすべて成功しました。本番 `main` への反映はまだ実施していません。
+2026-12-04に、東京リージョンの既存アプリ `d33ng3udlwzbar` へ検証ブランチ `security-update-20261204` を接続しました。検証URLは <https://security-update-20261204.d33ng3udlwzbar.amplifyapp.com/> です。コミット `e7fa397` のジョブ1はビルド・デプロイ・検証がすべて成功しました。
+
+同日09:08 JSTに、本番 `main` のコミット `dad61be3` をジョブ22で公開しました。本番URL <https://sawadango.com/> でE2E 62件とContentful実画像の表示を確認済みです。検証環境との差分は検証記録のみで、アプリ・依存・ビルド設定は同一です。
 
 - Contentfulの認証情報はAmplifyの環境変数を使用します。ローカルへコピーする必要はありません。
 - 検証ブランチの `NEXT_PUBLIC_SITE_URL` は、その検証URLへ上書き済みです。canonical、robots、sitemapもそのURLを前提に検証します。
@@ -172,6 +174,8 @@ pnpm perf:psi https://xxxxxx.amplifyapp.com
 - Amplify Hostingはビルド時のNode.jsのメジャーバージョンに対応するマネージド実行環境を使用します。`nvm`で固定するのはビルド環境であり、SSR実行環境のパッチ番号を固定する設定ではありません。
 
 Node.js 26は最新LTSですが、[Amplify Hostingの対応ランタイム](https://docs.aws.amazon.com/amplify/hosting/userguide/ssr-supported-features.html)に合わせて24系を使用します。更新内容・残存する開発依存の監査指摘は [`SECURITY_UPGRADE.md`](SECURITY_UPGRADE.md) を参照してください。
+
+検証結果を文書だけに追記する場合は、コミットメッセージ末尾の `[skip-cd]` で不要な再ビルドを省略できます。アプリ・依存・ビルド設定の変更には使用せず、通常のビルドと公開後検証を実行してください。[Amplify Hosting公式手順](https://docs.aws.amazon.com/amplify/hosting/userguide/edit-build-settings.html)
 
 ---
 
